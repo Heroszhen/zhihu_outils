@@ -64,7 +64,10 @@ export class VideoPlayerComponent {
     }
 
     if (event.data?.type === "RESIZE") {
-      iframe.style.height = event.data.payload.videoHeight + "px";
+      const videoHeight = Math.round(event.data.payload.videoHeight);
+      const marginTop = Math.round((window.innerHeight - videoHeight) / 2);
+      iframe.style.height = videoHeight + "px";
+      iframe.style.marginTop = marginTop + "px";
     }
   }
 

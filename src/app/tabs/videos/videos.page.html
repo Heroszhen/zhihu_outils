@@ -3,7 +3,7 @@
 
   <section class="douyin ion-content-scroll-host" (scrollend)="onScrollEnd($event)" #feed>
     @for (video of videos(); track video.id) {
-    <div class="slide">
+    <div class="slide" [class.extern]="video.videoType === 'extern'">
       @if (video.videoType === "extern") { @if (video.photo === null) {
       <img src="assets/actress/sexy-blonde-big-kiss.gif" alt="" />
       } @else {
@@ -20,6 +20,12 @@
       </ion-fab-button>
       <ion-fab-list side="top">
         @let index = videoIndex(); @if (index !== null) { @if (videos()[index]; as video ) {
+        <ion-fab-button (click)="goToVideo(1)">
+          <ion-icon name="arrow-down-outline"></ion-icon>
+        </ion-fab-button>
+        <ion-fab-button (click)="goToVideo(-1)">
+          <ion-icon name="arrow-up-outline"></ion-icon>
+        </ion-fab-button>
         <ion-fab-button (click)="toggleModal(true, ModalEventEnum.VIDEO_DETAIL)">
           <a [title]="video.title">
             <ion-icon name="document-outline"></ion-icon>
@@ -34,7 +40,11 @@
           <ion-icon name="search-outline"></ion-icon>
         </ion-fab-button>
         <ion-fab-button>
-          <a class="actress-profile h-[50px] w-[50px] rounded-full overflow-hidden" [title]="video.actress.name">
+          <a
+            class="actress-profile h-[50px] w-[50px] rounded-full overflow-hidden"
+            [title]="video.actress.name"
+            [routerLink]="['/tabs/actresses/detail', video.actress.id]"
+          >
             @if (video.actress.photo; as photo) {
             <img [src]="s3Url + '/' + s3Root + '/' + photo.name" alt="" class="object-cover h-full" />
             }

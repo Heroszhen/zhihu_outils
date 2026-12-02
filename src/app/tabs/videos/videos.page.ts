@@ -257,4 +257,15 @@ export class VideosPage implements OnInit {
     });
     await lastValueFrom(this.dbService.update<ActressVideo>(ActressVideo.tableName, av));
   }
+
+  goToVideo(step: 1 | -1) {
+    const section = this.feed()?.nativeElement;
+    const index = this.videoIndex();
+    if (!section || index === null) return;
+
+    const target = index + step;
+    if (target < 0 || target >= this.videos().length) return;
+
+    section.scrollTo({ top: target * section.clientHeight, behavior: "smooth" });
+  }
 }
