@@ -104,6 +104,31 @@
               <ion-radio value="asc" labelPlacement="end">Plus anciennes</ion-radio>
             </ion-radio-group>
           </div>
+          <div class="mb-5">
+            <div class="flex gap-3 mb-1">
+              <ion-input
+                class="flex-1 min-w-0"
+                type="date"
+                formControlName="afterAt"
+                label="Du"
+                labelPlacement="stacked"
+                fill="outline"
+              >
+              </ion-input>
+              <ion-input
+                class="flex-1 min-w-0"
+                type="date"
+                formControlName="beforeAt"
+                label="Au"
+                labelPlacement="stacked"
+                fill="outline"
+              >
+              </ion-input>
+            </div>
+            @if (videoSearchForm.hasError("dateRange")) {
+            <ion-text color="danger">La date de début doit être antérieure à la date de fin.</ion-text>
+            }
+          </div>
           @let user = profile(); @if (user !== null && user.roles.includes(UserRole.ADMIN)) {
           <div class="mb-5">
             <ion-select
@@ -124,7 +149,7 @@
             <ion-toggle labelPlacement="end" formControlName="needJasmine">Jasmine</ion-toggle>
           </div>
           }
-          <ion-button expand="full" type="submit">Full</ion-button>
+          <ion-button expand="full" type="submit" [disabled]="videoSearchForm.invalid">Envoyer</ion-button>
         </form>
         } @let index = videoIndex(); @if (modalEvent === ModalEventEnum.VIDEO_DETAIL && index !== null) { @if
         (videos()[index]; as video) {

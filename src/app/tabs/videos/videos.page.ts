@@ -23,6 +23,7 @@ import { StoreService } from "../../services/store.service";
 import { AlertController } from "@ionic/angular/lazy";
 import { NgxIndexedDBService } from "ngx-indexed-db";
 import { ActressVideo } from "../../models/ActressVideo";
+import { dateRangeValidator } from "../../validators/date-range.validator";
 
 enum ModalEventEnum {
   SEARCH_FORM = "search_form",
@@ -96,6 +97,8 @@ export class VideosPage implements OnInit {
               categories: result.filters["categories[]"] ?? [],
               createdAt: result.filters["order[createdAt]"] ?? "desc",
               needJasmine: result.filters["needJasmine"] ?? null,
+              afterAt: result.filters["createdAt[after]"] ?? null,
+              beforeAt: String(result.filters["createdAt[before]"] ?? "").slice(0, 10) || null,
             });
 
             afterNextRender(
@@ -119,13 +122,18 @@ export class VideosPage implements OnInit {
       }
     });
 
-    this.videoSearchForm = this.fb.group({
-      title: [null as string | null],
-      categories: [[] as string[]],
-      actress: [null as string | null],
-      createdAt: ["desc" as "asc" | "desc"],
-      needJasmine: [null as boolean | null],
-    });
+    this.videoSearchForm = this.fb.group(
+      {
+        title: [null as string | null],
+        categories: [[] as string[]],
+        actress: [null as string | null],
+        createdAt: ["desc" as "asc" | "desc"],
+        needJasmine: [null as boolean | null],
+        afterAt: [null as string | null],
+        beforeAt: [null as string | null],
+      },
+      { validators: dateRangeValidator },
+    );
   }
 
   ionViewDidEnter(): void {
@@ -220,6 +228,8 @@ export class VideosPage implements OnInit {
   }
 
   sendSearchForm() {
+    if (this.videoSearchForm?.invalid) return;
+
     const form = this.videoSearchForm?.value;
     const query: Record<string, string | boolean | string[] | number> = {};
 
@@ -229,6 +239,8 @@ export class VideosPage implements OnInit {
       if (form.title) query["search[title]"] = form.title;
       if (form.actress) query["search[actress.name]"] = form.actress;
       if (form.categories?.length) query["categories[]"] = form.categories;
+      if (form.afterAt) query["createdAt[after]"] = form.afterAt.slice(0, 10);
+      if (form.beforeAt) query["createdAt[before]"] = form.beforeAt.slice(0, 10) + " 23:59:59";
     }
     query["order[createdAt]"] = form.createdAt;
 
